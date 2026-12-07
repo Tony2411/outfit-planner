@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f6f7f2">
+	<title>Outfit Planner</title>
+	<style>
+		:root {
+			color-scheme: light;
+			--ink: #202b28;
+			--muted: #68736e;
+			--paper: #f6f7f2;
+			--surface: #fffefa;
+			--line: #dce2da;
+			--green: #355e4b;
+			--green-dark: #244536;
+			--coral: #c76148;
+			--soft-green: #e8eee7;
+			--shadow: 0 18px 48px rgb(34 51 41 / 8%);
+		}
+
+		* { box-sizing: border-box; }
+
+		body {
+			margin: 0;
+			min-height: 100vh;
+			background:
+				radial-gradient(ellipse at 92% 6%, rgb(213 224 207 / 58%), transparent 29rem),
+				linear-gradient(135deg, #f8f8f3 0%, var(--paper) 52%, #edf1e9 100%);
+			color: var(--ink);
+			font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		.page {
+			width: min(940px, calc(100% - 40px));
+			margin: 0 auto;
+			padding: 48px 0 72px;
+		}
+
+		.masthead {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 20px;
+			padding-bottom: 25px;
+			border-bottom: 1px solid rgb(53 94 75 / 18%);
+		}
+
+		.brand {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			color: var(--green-dark);
+			font-size: 13px;
+			font-weight: 750;
+			letter-spacing: .08em;
+			text-transform: uppercase;
+		}
+
+		.brand-mark {
+			display: grid;
+			width: 30px;
+			height: 30px;
+			place-items: center;
+			border: 1px solid #b9c9b9;
+			border-radius: 50%;
+			color: var(--green);
+			font-family: Georgia, serif;
+			font-size: 17px;
+		}
+
+		.date-label {
+			color: var(--muted);
+			font-size: 12px;
+			letter-spacing: .04em;
+		}
+
+		.intro {
+			padding: 52px 0 32px;
+			animation: arrive .55s ease-out both;
+		}
+
+		.eyebrow {
+			margin: 0 0 12px;
+			color: var(--coral);
+			font-size: 11px;
+			font-weight: 750;
+			letter-spacing: .16em;
+			text-transform: uppercase;
+		}
+
+		h1, h2, p { margin-top: 0; }
+
+		h1 {
+			max-width: 600px;
+			margin-bottom: 12px;
+			font-family: Georgia, "Times New Roman", serif;
+			font-size: clamp(38px, 7vw, 62px);
+			font-weight: 400;
+			line-height: 1.03;
+		}
+
+		.intro-copy {
+			margin-bottom: 0;
+			color: var(--muted);
+			font-size: 15px;
+			line-height: 1.6;
+		}
+
+		.planner {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 260px;
+			gap: 46px;
+			padding: 30px 32px 32px;
+			border: 1px solid rgb(53 94 75 / 14%);
+			border-radius: 8px;
+			background: rgb(255 254 250 / 86%);
+			box-shadow: var(--shadow);
+			animation: arrive .65s .08s ease-out both;
+		}
+
+		.form-heading {
+			display: flex;
+			align-items: baseline;
+			gap: 11px;
+			margin-bottom: 24px;
+		}
+
+		.form-heading h2, .saved-heading h2 {
+			margin-bottom: 0;
+			font-family: Georgia, "Times New Roman", serif;
+			font-size: 25px;
+			font-weight: 400;
+		}
+
+		.step-number {
+			color: var(--coral);
+			font-size: 11px;
+			font-weight: 750;
+			letter-spacing: .12em;
+		}
+
+		.fields {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 14px;
+		}
+
+		label {
+			display: block;
+			margin-bottom: 8px;
+			color: #43504a;
+			font-size: 12px;
+			font-weight: 700;
+		}
+
+		input {
+			width: 100%;
+			min-height: 46px;
+			padding: 0 12px;
+			border: 1px solid var(--line);
+			border-radius: 4px;
+			background: #fff;
+			color: var(--ink);
+			font: inherit;
+			font-size: 13px;
+			transition: border-color .16s, box-shadow .16s;
+		}
+
+		input::placeholder { color: #9aa39c; }
+		input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgb(53 94 75 / 12%); }
+
+		.form-actions {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+			margin-top: 22px;
+		}
+
+		button { font: inherit; }
+
+		.save-button {
+			display: inline-flex;
+			min-height: 44px;
+			align-items: center;
+			justify-content: center;
+			gap: 9px;
+			padding: 0 17px;
+			border: 0;
+			border-radius: 4px;
+			background: var(--green);
+			color: white;
+			cursor: pointer;
+			font-size: 13px;
+			font-weight: 700;
+			transition: background .16s, transform .16s;
+		}
+
+		.save-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+		.save-button:focus-visible, .delete-button:focus-visible { outline: 3px solid #d88a70; outline-offset: 3px; }
+		.save-button svg { width: 16px; height: 16px; }
+
+		.form-message {
+			min-height: 18px;
+			margin: 0;
+			color: var(--coral);
+			font-size: 12px;
+		}
+
+		.preview {
+			position: relative;
+			display: flex;
+			min-height: 190px;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			overflow: hidden;
+			border-radius: 5px;
+			background: var(--soft-green);
+			color: var(--green-dark);
+			text-align: center;
+		}
+
+		.preview::before, .preview::after {
+			position: absolute;
+			width: 115px;
+			height: 115px;
+			border: 1px solid rgb(53 94 75 / 12%);
+			border-radius: 50%;
+			content: "";
+		}
+
+		.preview::before { top: -64px; right: -34px; }
+		.preview::after { bottom: -74px; left: -39px; }
+
+		.hanger {
+			margin-bottom: 9px;
+			color: var(--green);
+			font-family: Georgia, serif;
+			font-size: 45px;
+			line-height: 1;
+		}
+
+		.preview-caption {
+			max-width: 180px;
+			margin: 0;
+			color: #52665a;
+			font-family: Georgia, serif;
+			font-size: 15px;
+			line-height: 1.4;
+		}
+
+		.saved-section { padding-top: 38px; animation: arrive .7s .16s ease-out both; }
+
+		.saved-heading {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 16px;
+			padding-bottom: 15px;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.saved-count { color: var(--muted); font-size: 12px; }
+
+		.outfit-list { margin: 0; padding: 0; list-style: none; }
+
+		.outfit-item {
+			display: grid;
+			grid-template-columns: 38px minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 15px;
+			padding: 17px 4px;
+			border-bottom: 1px solid var(--line);
+			animation: arrive .3s ease-out both;
+		}
+
+		.outfit-index {
+			display: grid;
+			width: 34px;
+			height: 34px;
+			place-items: center;
+			border-radius: 50%;
+			background: #e8eee7;
+			color: var(--green);
+			font-family: Georgia, serif;
+			font-size: 14px;
+		}
+
+		.outfit-name { margin-bottom: 4px; font-size: 14px; font-weight: 700; }
+		.outfit-details { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+		.delete-button {
+			padding: 8px 9px;
+			border: 0;
+			border-radius: 3px;
+			background: transparent;
+			color: #8a6259;
+			cursor: pointer;
+			font-size: 12px;
+		}
+
+		.delete-button:hover { background: #f8eae5; color: #983d2c; }
+
+		.empty-state {
+			padding: 24px 4px;
+			color: var(--muted);
+			font-family: Georgia, serif;
+			font-size: 15px;
+		}
+
+		@keyframes arrive {
+			from { opacity: 0; transform: translateY(8px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		@media (max-width: 700px) {
+			.page { width: min(100% - 32px, 520px); padding-top: 26px; }
+			.intro { padding: 40px 0 26px; }
+			.planner { grid-template-columns: 1fr; gap: 22px; padding: 23px 20px; }
+			.preview { min-height: 132px; }
+			.fields { grid-template-columns: 1fr; gap: 15px; }
+			.form-actions { align-items: flex-start; flex-direction: column; gap: 8px; }
+			.outfit-item { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+		}
+	</style>
+</head>
+<body>
+	<main class="page">
+		<header class="masthead">
+			<div class="brand"><span class="brand-mark" aria-hidden="true">o</span> The Outfit Edit</div>
+			<div class="date-label">YOUR PERSONAL WARDROBE NOTEBOOK</div>
+		</header>
+
+		<section class="intro" aria-labelledby="page-title">
+			<p class="eyebrow">A little inspiration, every day</p>
+			<h1 id="page-title">Plan a look.<br>Make it yours.</h1>
+			<p class="intro-copy">Put a few pieces together and keep the combinations you love.</p>
+		</section>
+
+		<section class="planner" aria-labelledby="builder-title">
+			<form id="outfit-form" novalidate>
+				<div class="form-heading">
+					<span class="step-number">01</span>
+					<h2 id="builder-title">Build an outfit</h2>
+				</div>
+				<div class="fields">
+					<div>
+						<label for="top">Top</label>
+						<input id="top" name="top" type="text" placeholder="e.g. White linen shirt" autocomplete="off" required>
+					</div>
+					<div>
+						<label for="bottom">Bottom</label>
+						<input id="bottom" name="bottom" type="text" placeholder="e.g. Straight-leg jeans" autocomplete="off" required>
+					</div>
+					<div>
+						<label for="shoes">Shoes</label>
+						<input id="shoes" name="shoes" type="text" placeholder="e.g. Leather loafers" autocomplete="off" required>
+					</div>
+				</div>
+				<div class="form-actions">
+					<button class="save-button" type="submit">
+						<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+						Save outfit
+					</button>
+					<p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+				</div>
+			</form>
+			<aside class="preview" aria-label="Outfit inspiration">
+				<div class="hanger" aria-hidden="true">⌁</div>
+				<p class="preview-caption">Good style starts with what you already own.</p>
+			</aside>
+		</section>
+
+		<section class="saved-section" aria-labelledby="saved-title">
+			<div class="saved-heading">
+				<h2 id="saved-title">Saved outfits</h2>
+				<span class="saved-count" id="saved-count">0 looks</span>
+			</div>
+			<ul class="outfit-list" id="outfit-list" aria-live="polite"></ul>
+		</section>
+	</main>
+
+	<script>
+		const STORAGE_KEY = "outfit-planner-outfits";
+		const form = document.querySelector("#outfit-form");
+		const outfitList = document.querySelector("#outfit-list");
+		const savedCount = document.querySelector("#saved-count");
+		const formMessage = document.querySelector("#form-message");
+		const fields = ["top", "bottom", "shoes"];
+
+		function loadOutfits() {
+			try {
+				const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+				return Array.isArray(saved) ? saved.filter((outfit) =>
+					outfit && fields.every((field) => typeof outfit[field] === "string")
+				) : [];
+			} catch {
+				return [];
+			}
+		}
+
+		let outfits = loadOutfits();
+
+		function persistOutfits() {
+			try {
+				localStorage.setItem(STORAGE_KEY, JSON.stringify(outfits));
+				return true;
+			} catch {
+				formMessage.textContent = "Could not save to this browser. Check your storage settings.";
+				return false;
+			}
+		}
+
+		function renderOutfits() {
+			outfitList.replaceChildren();
+			savedCount.textContent = `${outfits.length} ${outfits.length === 1 ? "look" : "looks"}`;
+
+			if (outfits.length === 0) {
+				const empty = document.createElement("li");
+				empty.className = "empty-state";
+				empty.textContent = "Your saved combinations will find a home here.";
+				outfitList.append(empty);
+				return;
+			}
+
+			outfits.forEach((outfit, index) => {
+				const item = document.createElement("li");
+				item.className = "outfit-item";
+
+				const number = document.createElement("span");
+				number.className = "outfit-index";
+				number.setAttribute("aria-hidden", "true");
+				number.textContent = String(index + 1).padStart(2, "0");
+
+				const details = document.createElement("div");
+				const name = document.createElement("p");
+				name.className = "outfit-name";
+				name.textContent = outfit.top;
+				const description = document.createElement("p");
+				description.className = "outfit-details";
+				description.textContent = `${outfit.bottom} · ${outfit.shoes}`;
+				details.append(name, description);
+
+				const remove = document.createElement("button");
+				remove.className = "delete-button";
+				remove.type = "button";
+				remove.textContent = "Delete";
+				remove.setAttribute("aria-label", `Delete outfit: ${outfit.top}, ${outfit.bottom}, ${outfit.shoes}`);
+				remove.addEventListener("click", () => {
+					outfits.splice(index, 1);
+					persistOutfits();
+					renderOutfits();
+				});
+
+				item.append(number, details, remove);
+				outfitList.append(item);
+			});
+		}
+
+		form.addEventListener("submit", (event) => {
+			event.preventDefault();
+			const outfit = Object.fromEntries(fields.map((field) => [
+				field,
+				form.elements[field].value.trim()
+			]));
+
+			const missingField = fields.find((field) => !outfit[field]);
+			if (missingField) {
+				formMessage.textContent = "Add a top, bottom, and shoes to save your look.";
+				form.elements[missingField].focus();
+				return;
+			}
+
+			outfits.unshift(outfit);
+			if (!persistOutfits()) {
+				outfits.shift();
+				return;
+			}
+
+			form.reset();
+			formMessage.textContent = "Outfit saved.";
+			renderOutfits();
+			form.elements.top.focus();
+		});
+
+		renderOutfits();
+	</script>
+</body>
+</html>
